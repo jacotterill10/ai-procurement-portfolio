@@ -1,88 +1,76 @@
-# AI Procurement Assurance — portfolio project
+# AI Procurement Assurance
 
-Two separate implementations in one repository:
+An AI-assisted security assurance workbench for assessing proposed AI products against reusable control requirements, supplier evidence and scoped regulatory questions.
 
-| Folder | Purpose | Runtime |
-| --- | --- | --- |
-| `docs/` | Interactive GitHub Pages portfolio prototype | HTML, CSS and JavaScript in the browser |
-| `local-app/` | Original full local application | Python 3.9+, SQLite; optional server-side API adapter |
-| `tests/` | Browser-engine regression and compatibility checks | Node.js, no extra packages |
+**[Launch the interactive demo](https://jacotterill10.github.io/ai-procurement-portfolio/)** — no installation, API key or model request required.
 
-The static prototype does not call an AI model, request API credentials, run Python or contact the Python application. Its completed example contains previously generated AI-assisted findings over fictional data. Readiness logic, quotation validation, pack fingerprints, review workflow and exports run in the browser.
+## Overview
 
-## Publish on GitHub Pages
+The workbench separates supplier claims from verified evidence, identifies missing or conflicting evidence, and records human-reviewed procurement recommendations. It is a personal portfolio prototype; the example product, supplier and internal policies are fictional.
 
-1. Create a new repository, for example `ai-procurement-assurance`.
-2. Extract this ZIP. Upload the **contents** of `ai-procurement-portfolio` to the repository root. The repository should show `README.md`, `docs`, `local-app` and `tests` immediately. Do not upload only the ZIP or nest everything inside an extra enclosing folder.
-3. Commit the files to `main`.
-4. Open **Settings → Pages**.
-5. Under **Build and deployment**, choose **Deploy from a branch**.
-6. Choose branch **main**, folder **/docs**, then **Save**.
-7. Wait for the Pages deployment to finish. Open the URL GitHub displays in Settings → Pages.
+### Features
 
-The expected project URL is `https://YOUR-USERNAME.github.io/ai-procurement-assurance/` if you use that repository name. Nothing has been uploaded or published automatically by this deliverable.
+- Structured product intake, document evidence and reusable assessment requirements.
+- Deterministic readiness checks that distinguish claims, gaps, missing evidence and unresolved applicability.
+- AI-assisted analysis through prompt export and JSON import, or an optional server-side OpenAI adapter.
+- Validation of finding schema, requirement IDs, exact source quotations and SHA-256 pack fingerprints.
+- Human review, conditional approval recommendations, assessment history and report export.
 
-There is no scheduled custom GitHub Actions workflow. GitHub still performs its normal Pages deployment when the publishing source changes. `docs/.nojekyll` avoids Jekyll processing; this app needs no build step. All page asset paths are relative, so repository subpaths work.
+## Two implementations
 
-GitHub's instructions: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+| | Browser demo | Local workbench |
+|---|---|---|
+| Runtime | HTML, CSS, JavaScript | Python 3.9+, SQLite, browser UI |
+| Assessment | Rules, imported findings, saved fictional example | Rules, imported findings, optional direct OpenAI API |
+| Storage | Browser localStorage | Local SQLite |
+| Deployment | GitHub Pages (`docs/`) | Loopback only (`127.0.0.1`) |
 
-Only fictional/public material is included. In a public repository, the local application source is also publicly readable, even though Pages serves only `docs`. Never add actual evidence, runtime databases or credentials to the repository. `.gitignore` excludes local databases and `.env` files for git-based uploads, but it does not prevent manually uploading files through the web interface.
+The demo does not make model calls. The local application contains an optional OpenAI adapter; credentials are not required for the standard workflow. Claude or other chat models can be used via manual export/import, not a direct Claude API connection.
 
-## Try the prototype
+## Quick start
 
-Open the hosted page and click **Explore completed example**. It opens the saved AI-assisted assessment without calling any model. The working pack is left unchanged.
+```bash
+git clone https://github.com/jacotterill10/ai-procurement-portfolio.git
+cd ai-procurement-portfolio/local-app
+python3 app.py
+```
 
-Next:
-1. Review the intended use and three fictional documents.
-2. Open **Requirements checklist**. Check applicability and leave answers unknown when you do not know. Definitions are prepared once and reused.
-3. Run the readiness check to see what the declared answers support. A yes is only a claim, not verified evidence.
-4. Inspect quotes in the completed example. Review and accept/challenge findings; record a defer, reject or conditional approval recommendation.
-5. Export pack JSON and assessment JSON as backups. **Open report** creates a print-friendly report in a new tab; allow that tab if your browser blocks it.
+Open http://127.0.0.1:8766. No additional Python packages are required. Stop the server with Ctrl+C. For direct model setup, see the [local application guide](local-app/README.md).
 
-For a local static preview, run `python3 -m http.server 8000 --directory docs` from this repository and open http://localhost:8000. This is only a static file server, not the Python assessment backend. The hosted prototype needs no Python installation. Use a modern browser with Web Crypto and structuredClone support.
+## Assessment workflow
 
-## What does the Requirements tab mean?
+1. Define the intended use, data, integrations and owner.
+2. Add relevant evidence and confirm requirement applicability.
+3. Run readiness checks or import AI-generated findings. The browser demo's **Explore completed example** opens a pre-generated fictional assessment.
+4. Review supporting quotations and accept or challenge each finding.
+5. Record a recommendation and export the report.
 
-It is the assessor's assessment baseline, not a supplier questionnaire to complete from scratch.
+A positive supplier declaration is not proof of control effectiveness. A matching quotation is not proof of semantic correctness. Model output does not approve a purchase or establish regulatory compliance.
 
-| Field | Who prepares it? | Per-purchase work |
-| --- | --- | --- |
-| Title, type, source and requirement text | Assessor / policy or control owner | Usually reuse as-is |
-| Applicability | Assessor, with relevant specialists | Confirm applies, unknown or not applicable |
-| Declared answer | Based on what is currently known | Yes/no/unknown; unknown is acceptable |
-| Notes | Assessor | Optional except when explaining a not-applicable decision |
+## Architecture
 
-There is no requirement to fill every blank with invented information. The app requires a product name, valid pack structure, at least one document and requirement, and an explanation for exclusions. Quality of assurance still depends on the actual scope and evidence supplied. The fictional ten-check starter is not exhaustive and is not an employer policy set or legal register.
+See [architecture and design decisions](ARCHITECTURE.md) for data flows, module responsibilities, validation and storage boundaries.
 
-## Use actual AI through your chat
+```text
+docs/                   Public static application and example
+local-app/              Python HTTP server, engine and model adapter
+local-app/dist/         Local application frontend
+local-app/tests/        Python regression tests
+tests/                  Browser engine regression checks
+```
 
-1. Prepare the pack.
-2. Click **Export AI assessment prompt**.
-3. Give that text file to your existing AI chat and request the specified JSON as a downloadable file.
-4. Keep the pack unchanged and import that findings JSON under **Analyse & review**.
+## Tests
 
-The prototype checks one finding per requirement, exact quotations, valid source IDs and the pack's SHA-256. It blocks attempts to resolve unknown regulatory applicability or exclude applicable requirements. Those checks do not prove the interpretation is correct.
+```bash
+node tests/pages.test.cjs
+cd local-app
+python3 -m unittest discover -s tests -v
+```
 
-The browser canonical pack representation matches the Python version for the application's string-based pack schema, so the earlier `procurement-findings.json` works with its unchanged original pack. AI output provenance is user-declared; this website does not verify which model wrote an imported file.
+The tests check schema validation, quote matching, digest parity, review gates, scope restrictions and mocked model responses. They do not require API credentials or make paid model requests.
 
-## Saving, limits and privacy
+## Security and limitations
 
-- Draft edits autosave to browser localStorage when available. Invalid/incomplete drafts may not restore; export important work.
-- Up to 30 assessments can be retained per browser/site path. Export records before clearing history.
-- Storage is not shared across users/devices and is not written to GitHub. Clearing browser data deletes it. No encrypted or tamper-proof audit store is provided.
-- A Reset working pack button restores the starter while retaining saved assessments. A separate confirmation is required to clear assessment history.
-- If storage is blocked or full, saves may fail; the app reports this. Use export as backup.
-- The application makes no external network or paid model calls. Loading the hosted page itself still contacts GitHub Pages in the normal way.
-- It is a public portfolio prototype: use only fictional/public evidence. Client-side validation and reviewer names are demonstrative, not trusted multi-user authorisation.
-- Import supports UTF-8 TXT/Markdown excerpts, pack JSON and findings JSON. No PDF/DOCX extraction is implemented.
-- Limits: 40 documents, 50 requirements, 30,000 characters per evidence text, total pack up to 180 KB.
+See [security policy and usage boundaries](SECURITY.md). Use fictional or public evidence only. The prototype is not a production multi-user GRC system: it has no organisational identity verification, signed audit records, automated legal applicability determination or live regulatory updates. PDF/DOCX extraction is not implemented.
 
-## Run the separate Python application
-
-Open Terminal inside `local-app` and run `python3 app.py`. Open http://127.0.0.1:8766. See `local-app/README.md` for its features and optional API instructions. This is the previous application, preserved separately; the Pages prototype's simpler checklist and browser autosave are not changes to that backend.
-
-## Validation
-
-Run `node tests/pages.test.cjs`. It checks Python-compatible hashes using the existing generated findings, quote validation, scope restrictions, baseline outcomes, review gates, relative asset references, direct DOM bindings and absence of network/model calls in the static engine. Run `python3 -m unittest discover -s tests -v` from `local-app` for its separate tests.
-
-Browser visual/end-to-end testing was not performed. The GitHub deployment must be verified after you publish it.
+The optional hosted model sends the assessment pack to the configured provider only when explicitly enabled and confirmed. Live paid inference has not been independently verified; adapter tests use mocked responses.
